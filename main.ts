@@ -2,22 +2,22 @@ import{mkdirSync,readdirSync,readFileSync,writeFileSync}from'node:fs';
 const I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR??'/output';
 const V={e:'#VALUE!'},D={e:'#DIV/0!'},R={e:'#REF!'},N={e:'#NAME?'},A={e:'#N/A'},U={e:'#NUM!'},C={e:'#CIRC!'};
 const E=v=>v&&v.e,F=Math.floor,Mn=Math.min,Mx=Math.max;
-const at=s=>[s.charCodeAt(0)-64,+s.slice(1)];
-const T=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![A-Za-z0-9_.(])|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
-const X=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
-const th=v=>{throw v;};
+const at=s=>[s.charCodeAt()-64,+s.slice(1)];
+const T=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![\w.(])|([A-Za-z_][\w.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
+const X=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(%?)\s*$/i;
+const th=v=>{throw v}
 const n=v=>typeof v==='number'?v:v===null?0:E(v)?th(v):typeof v==='boolean'?v?1:0:((m=X.exec(v))=>m?m[2]?+m[1]/100:+m[1]:th(V))();
-const t=v=>typeof v==='string'?v:v===null?'':E(v)?th(v):typeof v==='boolean'?v?'TRUE':'FALSE':v===0?'0':String(Number(v.toPrecision(15)));
+const t=v=>typeof v==='string'?v:v===null?'':E(v)?th(v):typeof v==='boolean'?v?'TRUE':'FALSE':String(Number(v.toPrecision(15)));
 const b=v=>typeof v==='boolean'?v:E(v)?th(v):v===null?false:typeof v==='number'?v!==0:((u=v.toUpperCase())=>u==='TRUE'?true:u==='FALSE'?false:th(V))();
 const k=v=>v===+v?0:typeof v==='string'?1:2;
 const z=v=>v===+v?0:typeof v==='string'?'':false;
-const o=(a,b)=>{if(a===null)a=b===null?0:z(b);if(b===null)b=z(a);const x=k(a),y=k(b);if(x!==y)return x<y?-1:1;if(x===1){a=a.toLowerCase();b=b.toLowerCase();}return a<b?-1:a>b?1:0;};
+const o=(a,b)=>{a??=z(b);b??=z(a);const x=k(a),y=k(b);if(x!==y)return x<y?-1:1;if(x===1){a=a.toLowerCase();b=b.toLowerCase();}return a<b?-1:a>b?1:0;};
 const fi=x=>isFinite(x)?x:U;
 const E0=Date.UTC(1899,11,30);
 const DS=(y,m,d)=>(Date.UTC(y,m-1,d)-E0)/864e5;
-const SD=n=>{const d=new Date(E0+n*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()];};
+const SD=n=>{const d=new Date(E0+n*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()];}
 function P(S){
-const ts=[];let m;T.lastIndex=0;while(T.lastIndex<S.length&&(m=T.exec(S)))ts.push(m);let i=0;
+const ts=[];let i=0,m;T.lastIndex=0;while(T.lastIndex<S.length&&(m=T.exec(S)))ts.push(m);
 const op=v=>ts[i]&&ts[i][5]===v;
 const bin=(nx,ops)=>()=>{let a=nx();while(ts[i]&&ops.includes(ts[i][5]))a=['b',ts[i++][5],a,nx()];return a;};
 const pr=()=>{const t=ts[i++];
@@ -27,10 +27,10 @@ if(t[3]){const[p,q=p]=t[3].replaceAll('$','').split(':').map(at);return['g',[Mn(
 if(t[4]){const w=t[4].toUpperCase();
 if(op('(')){const a=[];for(i++;!op(')');op(',')&&i++)a.push(cm());i++;return['f',w,a];}
 return w==='TRUE'||w==='FALSE'?['l',w==='TRUE']:['m'];}
-const e=cm();i++;return e;};
+const e=cm();return i++,e;};
 const un=()=>op('-')||op('+')?['n',ts[i++][5],un()]:pr();
 const pc=()=>{let a=un();while(op('%')){i++;a=['p',a];}return a;};
-const cm=bin(bin(bin(bin(bin(pc,'^'),'*/'),'+-'),'&'),'=|<>|<|>|<=|>=');
+const cm=bin(bin(bin(bin(bin(pc,'^'),'*/'),'+-'),'&'),'=|<>|<=|>=');
 return cm();
 }
 function W(S){
@@ -63,7 +63,7 @@ const g=st.pop();
 if(g===f){circ.add(f);break;}
 if(seen.has(g))continue;
 seen.add(g);
-for(const h of dep.get(g))st.push(h);
+st.push(...dep.get(g));
 }
 }
 function g(c,r){
@@ -97,7 +97,7 @@ SUM:a=>fi(sm(nb(a))),
 AVERAGE:a=>{const x=nb(a);return x.length?fi(sm(x)/x.length):D;},
 MIN:a=>{const x=nb(a);return x.length?Mn(...x):0;},
 MAX:a=>{const x=nb(a);return x.length?Mx(...x):0;},
-COUNT:a=>{let e=0;for(const x of a){const q=rc(x);if(q){for(const v of co(q))if(v===+v)e++;continue;}try{const v=ev(x);if(v===+v||v===true||v===false||(typeof v==='string'&&X.test(v)))e++;}catch(_){}}return e;},
+COUNT:a=>{let e=0;for(const x of a){const q=rc(x);if(q){for(const v of co(q))if(v===+v)e++;continue;}try{const v=ev(x);if(v===+v||v===!!v||(typeof v==='string'&&X.test(v)))e++;}catch(_){}}return e;},
 IF:a=>{if(!cn(a,2,3))return V;return b(ev(a[0]))?ev(a[1]):a[2]?ev(a[2]):false;},
 VLOOKUP:a=>{if(!cn(a,3,4))return V;const v=ev(a[0]);if(v===null)return A;const q=rc(a[1]);if(!q)return V;const c=Z(a[2]);const ap=a[3]?b(ev(a[3])):1;if(c<1)return V;if(c>q[2]-q[0]+1)return R;const K=lk(v,co([q[0],q[1],q[0],q[3]]),ap?1:0);if(K<0)return A;return g(q[0]+c-1,q[1]+K);},
 INDEX:a=>{if(!cn(a,2,3))return V;const q=rc(a[0]);if(!q)return V;let r=Z(a[1]);let c=1;if(a[2])c=Z(a[2]);else if(q[1]===q[3]&&q[2]>q[0])c=r,r=1;return pk(q,r,c);},
@@ -121,7 +121,7 @@ if(K==='p')return n(ev(a))/100;
 if(K==='f')return G[a]?G[a](b):N;
 return B[a](ev(b),ev(c));
 }
-const fm=v=>E(v)?v.e:typeof v==='boolean'?(v?'TRUE':'FALSE'):typeof v==='string'?JSON.stringify(v):v===null?'0':String(v||0);
+const fm=v=>E(v)?v.e:typeof v==='boolean'?(v?'TRUE':'FALSE'):typeof v==='string'?JSON.stringify(v):String(v||0);
 return order.map(r=>`${r}\t${fm(g(...at(r)))}\n`).join('');
 }
 for(const d of readdirSync(I)){
